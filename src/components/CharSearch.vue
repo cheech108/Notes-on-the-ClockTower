@@ -5,6 +5,7 @@
     // Inject the global $cookies instance
     const $cookies = inject('$cookies');
 
+    const query = ref("");
     const roles = ref([]);
     const towns = ref([]);
     const outsiders = ref([]);
@@ -18,8 +19,8 @@
         outsiders.value = [];
         minions.value = [];
         demons.value = [];
-        travellers = [];
-        const chars = roles.value;
+        travellers.value = [];
+        const chars = roles.value.filter((role) => role.name.toLowerCase().includes(query.value.toLowerCase()));
         for (const itemNum in chars){
             const item = chars[itemNum];
             if (item.team == "townsfolk"){
@@ -79,6 +80,7 @@
 </script>
 
 <template>
+    <input v-model="query" placeholder="Search" @input="repopulate">
     <h2>Towns</h2>
     <hr />
     <p v-if="loading">Loading data...</p>
