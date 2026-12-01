@@ -4,13 +4,15 @@ import PlayerManager from './components/playerManager.vue'
 import Footer from './components/Footer.vue';
 import CharSearch from './components/CharSearch.vue';
 import PlayerSection from './components/PlayerSection.vue';
+import PlayerNotes from './components/PlayerNotes.vue';
 
 // Inject the global $cookies instance
 const $cookies = inject('$cookies');
 
 const players = ref(JSON.parse(localStorage.getItem("players"))||[]);
 const timestep = ref(parseInt($cookies.get("timestep"))||1)
-const OpenMenus = ref({"Main":true,"PlayerManagment":false,"CharecterSearch":false})
+const OpenMenus = ref({"Main":true,"PlayerManagment":false,"CharecterSearch":false,"PlayerNotes":false})
+const closeToNotes = ref(false);
 
 const pid = ref(-1);
 const main = ref(false);
@@ -19,9 +21,11 @@ const listid = ref(0);
 function close(){
   updateplayers();
   //there is probably a better way to do this
-  OpenMenus.value.Main = true;
+  OpenMenus.value.Main = !closeToNotes.value;
   OpenMenus.value.CharecterSearch = false;
   OpenMenus.value.PlayerManagment = false;
+  OpenMenus.value.PlayerNotes = closeToNotes.value;
+  if (closeToNotes.value) {closeToNotes.value = false;}
 }
 
 function wikiCharSearch(){
@@ -35,12 +39,20 @@ function inPlayerManager(){
   OpenMenus.value.PlayerManagment = true;
 }
 
-function inCharSearch(apid,amain,alistid){
+function inCharSearch(apid,amain,alistid,notes){
+  if (notes) {closeToNotes.value = true}
   pid.value = apid;
   main.value = amain;
   listid.value = alistid;
   OpenMenus.value.Main = false;
+  OpenMenus.value.PlayerNotes = false;
   OpenMenus.value.CharecterSearch = true;
+}
+
+function inPlayerNotes(apid){
+  pid.value = apid;
+  OpenMenus.value.Main = false;
+  OpenMenus.value.PlayerNotes = true;
 }
 
 function getTime(){
@@ -82,12 +94,13 @@ function updateplayers(){
       <button id="menuButton" @click="inPlayerManager">OpenPlayerManager</button>
       <ul>
         <li v-for="player in players" :key="player.id">
-          <PlayerSection :pid="player.id" @cc="inCharSearch"></PlayerSection>
+          <PlayerSection :pid="player.id" @cc="inCharSearch" @pn="inPlayerNotes"></PlayerSection>
         </li>
       </ul>
     </div>
     <CharSearch @close="close" v-if="OpenMenus.CharecterSearch" :pid="pid" :main="main" :listid="listid"/>
     <PlayerManager v-if="OpenMenus.PlayerManagment"/>
+    <PlayerNotes v-if="OpenMenus.PlayerNotes" :pid="pid" :timestep="timestep" @cc="inCharSearch"/>
   </main>
   <footer>
     <Footer />

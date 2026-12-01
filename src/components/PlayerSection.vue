@@ -4,7 +4,7 @@ import PlusCircle from "@/assets/images/plus-circle.svg";
 
 const error = ref(false);
 
-const emit = defineEmits(['cc'])
+const emit = defineEmits(['cc','pn'])
 
 const teamToID = {"townsfolk":"g","outsider":"g","minion":"e","demon":"e"};
 
@@ -15,17 +15,24 @@ const props = defineProps({
   }
 })
 
-const players = JSON.parse(localStorage.getItem("players"))||[];
+var players = JSON.parse(localStorage.getItem("players"))||[];
 
-const foundPlayer = players.find((p) => p.id == props.pid);
+var foundPlayer = players.find((p) => p.id == props.pid);
 
 const player = ref(foundPlayer);
+
+function getplayer(){
+    players = JSON.parse(localStorage.getItem("players"))||[];
+    foundPlayer = players.find((p) => p.id == props.pid);
+    player.value = foundPlayer 
+}
 
 if (!foundPlayer){error.value = true;}
 
 function ChangeCharecter(id){
-    if (id == 0) {emit("cc",props.pid,true,id); return;}
+    if (id == 0) {emit("cc",props.pid,true,id); getplayer(); return;}
     emit("cc",props.pid,false,id-1)
+    getplayer()
 }
 
 function check(id){
@@ -35,12 +42,15 @@ function check(id){
     return (foundPlayer.predicted_roles[id-1].id == "none"); 
 }
 
+function openNotes(id){
+    emit("pn",id)
+}
 </script>
 
 <template>
   <p v-if="error">error</p>
   <div v-else-if="player" class="flex flex-row resize border border-gray-300 w-full justify-center items-center">
-    <p class="w-fit pr-10">{{ player.name }}</p>
+    <p @click="openNotes(player.id)" class="w-fit pr-10">{{ player.name }}</p>
     <div class="w-30 ml-auto">
         <img v-if="check(3) ":src="PlusCircle" @click="ChangeCharecter(3)">
         <img v-else :src="`https://release.botc.app/resources/characters/${player.predicted_roles[2].edition}/${player.predicted_roles[2].id}_${teamToID[player.predicted_roles[2].team]}.webp`" @click="ChangeCharecter(3)">
