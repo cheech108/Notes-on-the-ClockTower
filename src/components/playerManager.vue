@@ -9,11 +9,6 @@ let id = $cookies.get("id")||0;
 const names = ref('');
 let empty = ref(players.value.length == 0);
 
-watch(players,(v)=>{
-  localStorage.setItem('players',JSON.stringify(v))
-  empty = (players.value.length == 0);
-})
-
 function writePlayers(){
   const lines = names.value.split(/\r?\n/);
   players.value = [];
@@ -27,25 +22,33 @@ function writePlayers(){
     })
   }
   $cookies.set('id',id,'1D')
+  localStorage.setItem('players',JSON.stringify(players.value))
+  empty = (players.value.length == 0);
 }
 
 function addPlayer(){
   players.value.push({
     "id":id++,
     "name":names.value,
-    "main_role":{"id":"none"},
-    "predicted_roles":[{"id":"none"},{"id":"none"},{"id":"none"}]
+    "main_role":{"id":"none","name":"unknown"},
+    "predicted_roles":[{"id":"none","name":"unknown"},{"id":"none","name":"unknown"},{"id":"none","name":"unknown"}]
   })
   names.value = '';
   $cookies.set('id',id,'1D')
+  localStorage.setItem('players',JSON.stringify(players.value))
+  empty = (players.value.length == 0);
 }
 
 function removePlayer(player){
   players.value = players.value.filter((p) => p !== player)
+  localStorage.setItem('players',JSON.stringify(players.value))
+  empty = (players.value.length == 0);
 }
 
 function clearPlayers(){
   players.value = []
+  localStorage.setItem('players',JSON.stringify(players.value))
+  empty = (players.value.length == 0);
 }
 
 </script>

@@ -8,8 +8,8 @@ import PlayerSection from './components/PlayerSection.vue';
 // Inject the global $cookies instance
 const $cookies = inject('$cookies');
 
-const players = JSON.parse(localStorage.getItem("players"))||[];
-const timestep = ref($cookies.get("timeset")||1)
+const players = ref(JSON.parse(localStorage.getItem("players"))||[]);
+const timestep = ref(parseInt($cookies.get("timestep"))||1)
 const OpenMenus = ref({"Main":true,"PlayerManagment":false,"CharecterSearch":false})
 
 const pid = ref(-1);
@@ -55,13 +55,14 @@ function getTime(){
 }
 
 function stepTime(i){
-  if (timestep.value+i < 1){return;}
-  timestep.value+=i;
-  $cookies.set("timestep",t);
+  var num = parseInt(i);
+  if (timestep.value+num < 1){return;}
+  timestep.value+=num;
+  $cookies.set("timestep",timestep.value);
 }
 
 function updateplayers(){
-  players.value=JSON.parse(localStorage.getItem("players"))
+  players.value=JSON.parse(localStorage.getItem("players"))||[];
 }
 
 </script>
