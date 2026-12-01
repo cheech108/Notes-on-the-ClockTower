@@ -15,7 +15,7 @@ const props = defineProps({
   }
 })
 
-const players = $cookies.get('players') || [];
+const players = JSON.parse(localStorage.getItem("players"))||[];
 
 const foundPlayer = players.find((p) => p.id == props.pid);
 

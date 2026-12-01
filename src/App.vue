@@ -43,7 +43,7 @@ function inCharSearch(apid,amain,alistid){
 }
 
 function updateplayers(){
-  players.value=$cookies.get("players");
+  players.value=JSON.parse(localStorage.getItem("players"))
 }
 
 </script>

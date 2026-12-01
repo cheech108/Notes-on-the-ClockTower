@@ -4,13 +4,13 @@ import { ref,watch,inject } from 'vue'
 // Inject the global $cookies instance
 const $cookies = inject('$cookies');
 
-const players = ref($cookies.get('players')||[]);
+const players = ref(JSON.parse(localStorage.getItem("players"))||[]);
 let id = $cookies.get("id")||0;
 const names = ref('');
 let empty = ref(players.value.length == 0);
 
 watch(players,(v)=>{
-  $cookies.set('players',v,'1D')
+  localStorage.setItem('players',JSON.stringify(v))
   empty = (players.value.length == 0);
 })
 

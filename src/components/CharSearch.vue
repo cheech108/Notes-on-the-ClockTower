@@ -1,9 +1,5 @@
 <script setup>
     import { ref, onMounted } from 'vue'
-    import { inject } from 'vue'
-
-    // Inject the global $cookies instance
-    const $cookies = inject('$cookies');
 
     const emit = defineEmits(['close'])
     const props = defineProps({
@@ -99,7 +95,7 @@
             window.open(`https://wiki.bloodontheclocktower.com/${town.name.replaceAll(" ", "_")}`,'_blank', 'noopener,noreferrer')
             return;
         }
-        const players = $cookies.get('players') || [];
+        const players = JSON.parse(localStorage.getItem("players")) || [];
 
         const foundPlayer = players.find((p) => p.id == props.pid);
         // if player doesn't exist (somehow)
@@ -114,7 +110,7 @@
                 player = foundPlayer;
             }
         }
-        $cookies.set('players',players)
+        localStorage.setItem("players",JSON.stringify(players))
         emit("close");
     }
 </script>
