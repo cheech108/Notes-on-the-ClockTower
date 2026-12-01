@@ -1,5 +1,5 @@
 <script setup>
-import { ref,inject } from 'vue'
+import { ref,inject,watch } from 'vue'
 import PlayerManager from './components/playerManager.vue'
 import Footer from './components/Footer.vue';
 import CharSearch from './components/CharSearch.vue';
@@ -8,7 +8,8 @@ import PlayerSection from './components/PlayerSection.vue';
 // Inject the global $cookies instance
 const $cookies = inject('$cookies');
 
-const players = ref($cookies.get('players')||[]);
+const players = JSON.parse(localStorage.getItem("players"))||[];
+const timestep = ref($cookies.get("timeset")||1)
 const OpenMenus = ref({"Main":true,"PlayerManagment":false,"CharecterSearch":false})
 
 const pid = ref(-1);
@@ -42,6 +43,23 @@ function inCharSearch(apid,amain,alistid){
   OpenMenus.value.CharecterSearch = true;
 }
 
+function getTime(){
+  var t = timestep.value;
+  t = t/2;
+  var td = Math.floor(t);
+  if (t != td){
+    return `Night ${td} 🌙`
+  } else {
+    return `Day ${td} ☀️`
+  }
+}
+
+function stepTime(i){
+  if (timestep.value+i < 1){return;}
+  timestep.value+=i;
+  $cookies.set("timestep",t);
+}
+
 function updateplayers(){
   players.value=JSON.parse(localStorage.getItem("players"))
 }
@@ -49,8 +67,13 @@ function updateplayers(){
 </script>
 
 <template class="">
-  <header>
-    <button @click="close" id="menuButton">X</button>
+  <header class="flex justify-center items-between">
+    <div class="ml-auto flex justify-center items-center">
+      <button id="menuButton" @click="stepTime(-1)"><</button>
+      <p>{{ getTime() }}</p>
+      <button id="menuButton" @click="stepTime(1)">></button>
+    </div>
+    <button @click="close" id="menuButton" class="ml-auto">X</button>
   </header>
   <main class="grow">
     <div v-if="OpenMenus.Main" class="">
