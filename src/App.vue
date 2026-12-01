@@ -54,7 +54,7 @@ function updateplayers(){
   </header>
   <main class="grow">
     <div v-if="OpenMenus.Main" class="">
-      <button id="menuButton" @click="wikiCharSearch">OpenCharSearch</button>
+      <button id="menuButton" @click="wikiCharSearch">OpenCharWikiSearch</button>
       <button id="menuButton" @click="inPlayerManager">OpenPlayerManager</button>
       <ul>
         <li v-for="player in players" :key="player.id">
@@ -62,8 +62,8 @@ function updateplayers(){
         </li>
       </ul>
     </div>
-    <CharSearch v-if="OpenMenus.CharecterSearch" :pid="pid" :main="main" :listid="listid"/>
-    <PlayerManager @close="close" v-if="OpenMenus.PlayerManagment"/>
+    <CharSearch @close="close" v-if="OpenMenus.CharecterSearch" :pid="pid" :main="main" :listid="listid"/>
+    <PlayerManager v-if="OpenMenus.PlayerManagment"/>
   </main>
   <footer>
     <Footer />

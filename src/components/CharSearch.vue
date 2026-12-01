@@ -96,7 +96,7 @@
 
     function exit(town){
         if (props.pid == -1){
-            //eventually want to open wiki
+            window.open(`https://wiki.bloodontheclocktower.com/${town.name.replaceAll(" ", "_")}`,'_blank', 'noopener,noreferrer')
             return;
         }
         const players = $cookies.get('players') || [];
