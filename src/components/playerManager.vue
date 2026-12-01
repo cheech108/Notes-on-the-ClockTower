@@ -1,6 +1,5 @@
 <script setup>
-import { ref,watch } from 'vue'
-import { inject } from 'vue'
+import { ref,watch,inject } from 'vue'
 
 // Inject the global $cookies instance
 const $cookies = inject('$cookies');
