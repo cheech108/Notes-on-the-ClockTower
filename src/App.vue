@@ -9,26 +9,37 @@ import PlayerSection from './components/PlayerSection.vue';
 const $cookies = inject('$cookies');
 
 const players = ref($cookies.get('players')||[]);
+const OpenMenus = ref({"Main":true,"PlayerManagment":false,"CharecterSearch":false})
 
-const OpenCharSearch = ref(false);
-const OpenPlayerManager = ref(false);
-const MainMenu = ref(true);
+const pid = ref(-1);
+const main = ref(false);
+const listid = ref(0);
 
 function close(){
   updateplayers();
   //there is probably a better way to do this
-  OpenCharSearch.value = false;
-  OpenPlayerManager.value = false;
-  MainMenu.value = true;
+  OpenMenus.value.Main = true;
+  OpenMenus.value.CharecterSearch = false;
+  OpenMenus.value.PlayerManagment = false;
 }
 
-function inCharSearch(){
-  MainMenu.value = false;
-  OpenCharSearch.value = true;
+function wikiCharSearch(){
+  pid.value = -1;
+  OpenMenus.value.Main = false;
+  OpenMenus.value.CharecterSearch = true;
 }
+
 function inPlayerManager(){
-  MainMenu.value = false;
-  OpenPlayerManager.value = true;
+  OpenMenus.value.Main = false;
+  OpenMenus.value.PlayerManagment = true;
+}
+
+function inCharSearch(apid,amain,alistid){
+  pid.value = apid;
+  main.value = amain;
+  listid.value = alistid;
+  OpenMenus.value.Main = false;
+  OpenMenus.value.CharecterSearch = true;
 }
 
 function updateplayers(){
@@ -42,17 +53,17 @@ function updateplayers(){
     <button @click="close" id="menuButton">X</button>
   </header>
   <main class="grow">
-    <div v-if="MainMenu" class="">
-      <button id="menuButton" @click="inCharSearch">OpenCharSearch</button>
+    <div v-if="OpenMenus.Main" class="">
+      <button id="menuButton" @click="wikiCharSearch">OpenCharSearch</button>
       <button id="menuButton" @click="inPlayerManager">OpenPlayerManager</button>
       <ul>
         <li v-for="player in players" :key="player.id">
-          <PlayerSection :pid="player.id"></PlayerSection>
+          <PlayerSection :pid="player.id" @cc="inCharSearch"></PlayerSection>
         </li>
       </ul>
     </div>
-    <CharSearch v-if="OpenCharSearch"/>
-    <PlayerManager v-if="OpenPlayerManager"/>
+    <CharSearch v-if="OpenMenus.CharecterSearch" :pid="pid" :main="main" :listid="listid"/>
+    <PlayerManager @close="close" v-if="OpenMenus.PlayerManagment"/>
   </main>
   <footer>
     <Footer />

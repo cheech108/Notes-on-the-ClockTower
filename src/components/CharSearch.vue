@@ -5,6 +5,22 @@
     // Inject the global $cookies instance
     const $cookies = inject('$cookies');
 
+    const emit = defineEmits(['close'])
+    const props = defineProps({
+    pid: {
+        type: Number,
+        required: true
+    },
+    main:{
+        type: Boolean,
+        required: true
+    },
+    listid:{
+        type: Number,
+        required: true
+    }
+    })
+
     const query = ref("");
     const roles = ref([]);
     const towns = ref([]);
@@ -77,6 +93,30 @@
     onMounted(() => {
         fetchData()
     })
+
+    function exit(town){
+        if (props.pid == -1){
+            //eventually want to open wiki
+            return;
+        }
+        const players = $cookies.get('players') || [];
+
+        const foundPlayer = players.find((p) => p.id == props.pid);
+        // if player doesn't exist (somehow)
+        if (!foundPlayer) {return;}
+        if (props.main) {
+            foundPlayer.main_role = town;
+        } else {
+            foundPlayer.predicted_roles[props.listid] = town;
+        }
+        for (var player in players){
+            if (player.id == foundPlayer.id){
+                player = foundPlayer;
+            }
+        }
+        $cookies.set('players',players)
+        emit("close");
+    }
 </script>
 
 <template>
@@ -86,7 +126,7 @@
     <p v-if="loading">Loading data...</p>
     <p v-else-if="error">Error: {{ error }}</p>
     <ul v-if="!loading" class="grid grid-cols-4 lg:grid-cols-8 justify-items-center">
-        <li v-for="town in towns" :key="town.id">
+        <li v-for="town in towns" :key="town.id" @click="exit(town)">
             <img :src="`https://release.botc.app/resources/characters/${town.edition}/${town.id}_g.webp`" class="w-25">
             <p>{{ town.name }}</p>
         </li>
@@ -96,7 +136,7 @@
     <p v-if="loading">Loading data...</p>
     <p v-else-if="error">Error: {{ error }}</p>
     <ul v-if="!loading" class="grid grid-cols-4 lg:grid-cols-8 justify-items-center">
-        <li v-for="town in outsiders" :key="town.id">
+        <li v-for="town in outsiders" :key="town.id" @click="exit(town)">
             <img :src="`https://release.botc.app/resources/characters/${town.edition}/${town.id}_g.webp`" class="w-25">
             <p>{{ town.name }}</p>
         </li>
@@ -106,7 +146,7 @@
     <p v-if="loading">Loading data...</p>
     <p v-else-if="error">Error: {{ error }}</p>
     <ul v-if="!loading" class="grid grid-cols-4 lg:grid-cols-8 justify-items-center">
-        <li v-for="town in minions" :key="town.id">
+        <li v-for="town in minions" :key="town.id" @click="exit(town)">
             <img :src="`https://release.botc.app/resources/characters/${town.edition}/${town.id}_e.webp`" class="w-25">
             <p>{{ town.name }}</p>
         </li>
@@ -116,7 +156,7 @@
     <p v-if="loading">Loading data...</p>
     <p v-else-if="error">Error: {{ error }}</p>
     <ul v-if="!loading" class="grid grid-cols-4 lg:grid-cols-8 justify-items-center">
-        <li v-for="town in demons" :key="town.id">
+        <li v-for="town in demons" :key="town.id" @click="exit(town)">
             <img :src="`https://release.botc.app/resources/characters/${town.edition}/${town.id}_e.webp`" class="w-25">
             <p>{{ town.name }}</p>
         </li>

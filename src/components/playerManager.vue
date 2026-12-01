@@ -22,8 +22,8 @@ function writePlayers(){
     players.value.push({
       "id":id++,
       "name":lines[name],
-      "main_role":[],
-      "predicted_roles":[]
+      "main_role":{"id":"none","name":"unknown"},
+    "predicted_roles":[{"id":"none","name":"unknown"},{"id":"none","name":"unknown"},{"id":"none","name":"unknown"}]
     })
   }
   $cookies.set('id',id,'1D')
@@ -33,8 +33,8 @@ function addPlayer(){
   players.value.push({
     "id":id++,
     "name":names.value,
-    "main_role":[],
-    "predicted_roles":[]
+    "main_role":{"id":"none"},
+    "predicted_roles":[{"id":"none"},{"id":"none"},{"id":"none"}]
   })
   names.value = '';
   $cookies.set('id',id,'1D')
