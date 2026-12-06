@@ -157,4 +157,14 @@
             <p>{{ town.name }}</p>
         </li>
     </ul>
+    <h2>Travellers</h2>
+    <hr />
+    <p v-if="loading">Loading data...</p>
+    <p v-else-if="error">Error: {{ error }}</p>
+    <ul v-if="!loading" class="grid grid-cols-4 lg:grid-cols-8 justify-items-center">
+        <li v-for="town in travellers" :key="town.id" @click="exit(town)">
+            <img :src="`https://release.botc.app/resources/characters/${town.edition}/${town.id}.webp`" class="w-25">
+            <p>{{ town.name }}</p>
+        </li>
+    </ul>
 </template>
