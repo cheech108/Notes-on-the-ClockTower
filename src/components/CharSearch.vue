@@ -122,6 +122,8 @@
         } else {
             foundPlayer.predicted_roles[props.listid] = town;
         }
+        //unsets team
+        foundPlayer.team = ""
         for (var player in players){
             if (player.id == foundPlayer.id){
                 player = foundPlayer;

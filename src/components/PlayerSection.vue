@@ -57,12 +57,19 @@ function changeTeam(team){
     const players = JSON.parse(localStorage.getItem("players")) || [];
 
     const foundPlayer = players.find((p) => p.id == props.pid);
+    if (foundPlayer.team == team) {team = ""}
     foundPlayer.team = team;
-    for (var cplayer in players){
+    /*for (var cplayer in players){
         if (cplayer.id == foundPlayer.id){
+            //this if allows for the unselecting of a team
+            console.log("test")
+            if (cplayer.team == foundPlayer.team) {
+                console.log("test")
+                cplayer.team = ""
+            }
             cplayer = foundPlayer;
         }
-    }
+    }*/
     localStorage.setItem("players",JSON.stringify(players))
     player.value.team = team;
 }
