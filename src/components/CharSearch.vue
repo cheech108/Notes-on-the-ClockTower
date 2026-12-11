@@ -1,5 +1,7 @@
 <script setup>
-    import { ref, onMounted } from 'vue'
+    import { ref, onMounted,inject } from 'vue'
+
+    const $cookies = inject('$cookies');
 
     const emit = defineEmits(['close'])
     const props = defineProps({
@@ -17,6 +19,7 @@
     }
     })
 
+    const curScript = ref([]);
     const query = ref("");
     const roles = ref([]);
     const towns = ref([]);
@@ -32,7 +35,14 @@
         minions.value = [];
         demons.value = [];
         travellers.value = [];
-        const chars = roles.value.filter((role) => role.name.toLowerCase().includes(query.value.toLowerCase()));
+        let chars = [];
+        chars = roles.value.filter((role) => role.name.toLowerCase().includes(query.value.toLowerCase()));
+        //this is disgusting why the hell is length undefined and not just 0, I'm setting it to an empty list this pisses me off so bad. I hate JS >:(
+        if (query.value == ""&&curScript.value.length!=undefined){
+            console.log(curScript.value.length)
+            const allowedIds = new Set(curScript.value.map(item => item.id));
+            chars = roles.value.filter(item => allowedIds.has(item.id));
+        }
         for (const itemNum in chars){
             const item = chars[itemNum];
             if (item.team == "townsfolk"){
@@ -80,6 +90,7 @@
                 }
             }
             roles.value = chars;
+        repopulate()
         } catch (err) {
             error.value = err.message
         } finally {
@@ -88,6 +99,7 @@
     }
     onMounted(() => {
         fetchData()
+        curScript.value = $cookies.get("curScript")
     })
 
     function exit(town){
