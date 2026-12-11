@@ -20,7 +20,7 @@
     })
 
     //yummy lists (and other various types)
-    const curScript = ref([]);
+    const curScript = ref($cookies.get("curScript")||[]);
     const query = ref("");
     const roles = ref([]);
     const towns = ref([]);
@@ -40,8 +40,7 @@
         let chars = [];
         chars = roles.value.filter((role) => role.name.toLowerCase().includes(query.value.toLowerCase()));
         //this is disgusting why the hell is length undefined and not just 0, I'm setting it to an empty list this pisses me off so bad. I hate JS >:(
-        if (query.value == ""&&curScript.value.length!=undefined){
-            console.log(curScript.value.length)
+        if (query.value == ""&&curScript.value.length!=0){
             const allowedIds = new Set(curScript.value.map(item => item.id));
             chars = roles.value.filter(item => allowedIds.has(item.id));
         }
@@ -103,7 +102,6 @@
     //loads the data
     onMounted(() => {
         fetchData()
-        curScript.value = $cookies.get("curScript")
     })
 
     //menu changing stuff

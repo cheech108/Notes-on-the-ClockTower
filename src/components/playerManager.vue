@@ -14,7 +14,7 @@ onMounted(()=>{
     path,
     data: mod.default
   }))
-  jsonFiles.value.push({path:"/src/assets/scripts/none.json",data:{}})
+  jsonFiles.value.push({path:"/src/assets/scripts/none.json",data:[]})
   loading.value = false;
 })
 
