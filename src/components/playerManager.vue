@@ -1,5 +1,20 @@
 <script setup>
-import { ref,watch,inject } from 'vue'
+import { ref,onMounted,inject,watch } from 'vue'
+
+const jsonFiles = ref([])
+const loading = ref(true)
+const selectedScript = ref('none')
+const customScriptUrl = ref('')
+
+onMounted(()=>{
+  const modules = import.meta.glob('@/assets/scripts/*.json', { eager: true })
+  jsonFiles.value = Object.entries(modules).map(([path, mod]) => ({
+    path,
+    data: mod.default
+  }))
+  jsonFiles.value.push({path:"/src/assets/scripts/none.json",data:{}})
+  loading.value = false;
+})
 
 // Inject the global $cookies instance
 const $cookies = inject('$cookies');
@@ -53,6 +68,33 @@ function clearPlayers(){
   empty = (players.value.length == 0);
 }
 
+watch(selectedScript, async (value)=>{
+  for (let script in jsonFiles.value){
+    if (jsonFiles.value[script].path == value){
+      $cookies.set("curScript",jsonFiles.value[script].data)
+    }
+  }
+})
+
+const handlePick = async (e) => {
+  const file = e.target.files[0]
+  if (file) {
+    const fileContent = await file.text();
+    const parsed = JSON.parse(fileContent)
+    $cookies.set("curScript",parsed)
+  }
+}
+
+const handleCustom = async () => {
+  let link = customScriptUrl.value;
+  if (link.slice(-9) != "/download"){link += "/download"}
+  console.log(link)
+  const response = await fetch(link)
+  const JsonData = await response.json();
+  console.log(JsonData)
+  $cookies.set("curScript",JsonData)
+}
+
 </script>
 
 <template>
@@ -70,4 +112,20 @@ function clearPlayers(){
     <input v-if="!empty" v-model="names" @keyup.enter="addPlayer">
     <button v-if="!empty" @click="clearPlayers">clear All</button>
   </div>
+  <form v-if="!loading">
+    <fieldset>
+      <legend>Select a script:</legend>
+      <label v-for="script in jsonFiles" :key="script.value">
+        <input 
+          type="radio" 
+          name="script" 
+          :value="script.path" 
+          v-model="selectedScript" 
+        />
+        {{script.path.replace(/^.*[\\/]/, '').replace(/(?<!^)\.[^/.]+$/, '')}}
+      </label>
+    </fieldset>
+  </form>
+  <input type="file" @change="handlePick" />
+  <input v-model="customScriptUrl" @keyup.enter="handleCustom" placeholder="custon script link">
 </template>
