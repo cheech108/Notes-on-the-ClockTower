@@ -2,10 +2,12 @@
 import { ref } from 'vue';
 import PlusCircle from "@/assets/images/plus-circle.svg";
 
+//why is this up here (im not moving it)
 const error = ref(false);
 
 const emit = defineEmits(['cc','pn'])
 
+//a table that takes a roles team and changes it into the suffix on the image file name
 const teamToID = {"townsfolk":"_g","outsider":"_g","minion":"_e","demon":"_e","traveller":""};
 
 const props = defineProps({
@@ -15,26 +17,29 @@ const props = defineProps({
   }
 })
 
+//bs to get player
 var players = JSON.parse(localStorage.getItem("players"))||[];
-
 var foundPlayer = players.find((p) => p.id == props.pid);
-
 const player = ref(foundPlayer);
 
+//bs to get player (but in a function), no I don't know why I dont just call the function. No I am not changing it I wrote this code two weeks ago and it works
 function getplayer(){
     players = JSON.parse(localStorage.getItem("players"))||[];
     foundPlayer = players.find((p) => p.id == props.pid);
     player.value = foundPlayer 
 }
 
+//I have no clue what scenerio would lead to a non-existent player but I am not running that risk
 if (!foundPlayer){error.value = true;}
 
+//I really am starting to hate how I did the menu changing system but here we are
 function ChangeCharecter(id){
     if (id == 0) {emit("cc",props.pid,true,id); getplayer(); return;}
     emit("cc",props.pid,false,id-1)
     getplayer()
 }
 
+//Checks if the player has a role assigned to that slot
 function check(id){
     if (id == 0){
         return (foundPlayer.main_role.id == "none");
@@ -42,10 +47,12 @@ function check(id){
     return (foundPlayer.predicted_roles[id-1].id == "none"); 
 }
 
+//menu changing hack
 function openNotes(id){
     emit("pn",id)
 }
 
+//switches which icon is shown (good or evil)
 function changeTeam(team){
     const players = JSON.parse(localStorage.getItem("players")) || [];
 

@@ -19,6 +19,7 @@
     }
     })
 
+    //yummy lists (and other various types)
     const curScript = ref([]);
     const query = ref("");
     const roles = ref([]);
@@ -29,6 +30,7 @@
     const travellers = ref([]);
     const loading = ref(true)
     const error = ref('');
+    //takes all the charecters and filters them down
     async function repopulate() {
         towns.value = [];
         outsiders.value = [];
@@ -62,6 +64,7 @@
             }
         }
     }
+    //gets the charecters from official tpi sources it's cool they just give this to us
     async function fetchData() {
         try {
             const response = await fetch('https://release.botc.app/resources/data/roles.json')
@@ -97,16 +100,20 @@
             loading.value = false
         }
     }
+    //loads the data
     onMounted(() => {
         fetchData()
         curScript.value = $cookies.get("curScript")
     })
 
+    //menu changing stuff
     function exit(town){
+        //in wiki mode
         if (props.pid == -1){
             window.open(`https://wiki.bloodontheclocktower.com/${town.name.replaceAll(" ", "_")}`,'_blank', 'noopener,noreferrer')
             return;
         }
+        //not in wiki mode
         const players = JSON.parse(localStorage.getItem("players")) || [];
 
         const foundPlayer = players.find((p) => p.id == props.pid);

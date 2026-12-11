@@ -1,5 +1,5 @@
 <script setup>
-import { ref,inject } from 'vue';
+import { ref } from 'vue';
 import PlayerSection from './PlayerSection.vue';
 
 const emit = defineEmits(['cc'])
@@ -15,10 +15,9 @@ const props = defineProps({
   }
 })
 
+//bs to get the player
 const players = JSON.parse(localStorage.getItem("players"))||[];
-
 const foundPlayer = players.find((p) => p.id == props.pid);
-
 const player = ref(foundPlayer);
 
 const handleEdit = (event,id) => {
@@ -33,6 +32,8 @@ const handleEdit = (event,id) => {
     }
     localStorage.setItem("players",JSON.stringify(players))
 }
+
+//lovley biproduct of my menu hack(s)
 function changeCharecter(pid,main,listid){
     if (main) {emit("cc",pid,true,listid,true); return;}
     emit("cc",pid,false,listid,true)

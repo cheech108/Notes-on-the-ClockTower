@@ -1,4 +1,5 @@
 <script setup>
+//hello from the source code, stay curious
 </script>
 
 <template>
